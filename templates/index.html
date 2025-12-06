@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR AI Agent Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap');
+
+        :root {
+            --bg: #0b1224;
+            --panel: #ffffff;
+            --ink: #0f172a;
+            --muted: #5b6577;
+            --accent: #1e3a8a;
+            --accent-strong: #0b60d1;
+            --soft: #e7ecf4;
+            --border: rgba(15, 23, 42, 0.08);
+            --badge: #e3ebfa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Manrope', 'Segoe UI', Tahoma, sans-serif;
+            background: radial-gradient(circle at 20% 20%, rgba(30, 58, 138, 0.18), transparent 25%),
+                        radial-gradient(circle at 80% 0%, rgba(11, 96, 209, 0.15), transparent 32%),
+                        var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--panel);
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+            margin-bottom: 28px;
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            color: var(--ink);
+            font-size: 2.3em;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 1.05em;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: var(--ink);
+            font-size: 2.3em;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 26px;
+        }
+
+        .card {
+            background: var(--panel);
+            padding: 26px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            color: var(--ink);
+            font-size: 1.35em;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--soft);
+            letter-spacing: -0.01em;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 480px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px;
+            background: #f6f8fb;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--soft);
+        }
+
+        .message {
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            animation: fadeIn 0.25s;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            background: var(--accent);
+            color: #ffffff;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .message.agent {
+            background: #ffffff;
+            color: var(--ink);
+            border: 1px solid var(--soft);
+        }
+
+        .message.loading {
+            background: #eef1f7;
+            color: var(--muted);
+            font-style: italic;
+            border: 1px dashed var(--soft);
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid var(--soft);
+            border-radius: 12px;
+            font-size: 1em;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+        }
+
+        .btn {
+            padding: 14px 22px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.98em;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 10px 25px rgba(11, 96, 209, 0.25);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px rgba(11, 96, 209, 0.32);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e7ecf4;
+            color: var(--ink);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #d9e2f2;
+        }
+
+        .analytics-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--ink);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--soft);
+        }
+
+        tr:hover {
+            background: #f6f8fb;
+        }
+
+        .department-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: var(--badge);
+            color: var(--accent);
+            border-radius: 16px;
+            font-size: 0.85em;
+            font-weight: 700;
+        }
+
+        .rating-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+
+        .rating-high {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .rating-medium {
+            background: #fef9c3;
+            color: #b45309;
+        }
+
+        .rating-low {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-label {
+            display: block;
+            color: var(--muted);
+            font-size: 0.9em;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--soft);
+            border-radius: 10px;
+            font-size: 1em;
+            background: #f8fafc;
+            color: var(--ink);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+        }
+
+        .loading {
+            text-align: center;
+            color: var(--muted);
+            padding: 36px;
+        }
+
+        .spinner {
+            border: 4px solid #eff2f8;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 14px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            padding: 9px 14px;
+            background: #f1f4fb;
+            border: 1px solid var(--soft);
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.92em;
+            color: var(--ink);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .insight-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .insight-block {
+            background: #f6f8fb;
+            border: 1px solid var(--soft);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .insight-title {
+            color: var(--ink);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .insight-text {
+            color: var(--muted);
+            margin: 2px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.9em;
+            }
+
+            .stat-value {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>HR AI Command Center - AI Agent</h1>
+            <p class="subtitle">Real-time workforce analytics, governance-aware insights, and guided decision support.</p>
+        </header>
+
+        <!-- Dashboard Statistics -->
+        <div class="dashboard-grid" id="dashboardStats">
+            <div class="stat-card">
+                <div class="stat-label">Total Employees</div>
+                <div class="stat-value" id="totalEmployees">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Performance</div>
+                <div class="stat-value" id="avgPerformance">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Avg Salary</div>
+                <div class="stat-value" id="avgSalary">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Open HR Cases</div>
+                <div class="stat-value" id="openCases">--</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- AI Chat Section -->
+            <div class="card">
+                <h2 class="card-title">Chat with the Agent</h2>
+                
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="askQuestion('What is the average performance rating?')">Average Performance</button>
+                    <button class="quick-action-btn" onclick="askQuestion('Which department has the highest salary?')">Top Salary Dept</button>
+                    <button class="quick-action-btn" onclick="askQuestion('Show me retention risks')">Retention Risks</button>
+                    <button class="quick-action-btn" onclick="askQuestion('Analyze HR cases by priority')">HR Cases</button>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message agent">
+                            Hi! I'm your HR AI Agent. Ask me anything about workforce analytics, performance metrics, compensation, or HR operations. I can analyze data and provide insights to help you make better decisions.
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input 
+                            type="text" 
+                            class="chat-input" 
+                            id="chatInput" 
+                            placeholder="Ask about HR analytics, performance, compensation..."
+                            onkeypress="if(event.key==='Enter') sendMessage()"
+                        >
+                        <button class="btn" onclick="sendMessage()">Send</button>
+                        <button class="btn btn-secondary" onclick="resetChat()">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Insights -->
+            <div class="card">
+                <h2 class="card-title">Quick Insights</h2>
+                <div id="quickInsights">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading insights...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Analytics -->
+        <div class="analytics-section">
+            <div class="card">
+                <h2 class="card-title">Performance Analytics</h2>
+                
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label class="filter-label">Department</label>
+                        <select id="perfDepartment" onchange="loadPerformanceData()">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Min Rating</label>
+                        <select id="perfMinRating" onchange="loadPerformanceData()">
+                            <option value="">All Ratings</option>
+                            <option value="4.5">4.5+ (Excellent)</option>
+                            <option value="4.0">4.0+ (Good)</option>
+                            <option value="3.5">3.5+ (Average)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="display: flex; align-items: flex-end;">
+                        <button class="btn" onclick="loadPerformanceData()">Apply Filters</button>
+                    </div>
+                </div>
+
+                <div id="performanceData">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading performance data...
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">HR Operations & Cases</h2>
+                
+                <div class="filter-section">
+                    <div class="filter-group">
+                        <label class="filter-label">Department</label>
+                        <select id="opsDepartment" onchange="loadOperationsData()">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label class="filter-label">Case Status</label>
+                        <select id="opsStatus" onchange="loadOperationsData()">
+                            <option value="">All Statuses</option>
+                            <option value="Open">Open</option>
+                            <option value="Closed">Closed</option>
+                            <option value="In Progress">In Progress</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="display: flex; align-items: flex-end;">
+                        <button class="btn" onclick="loadOperationsData()">Apply Filters</button>
+                    </div>
+                </div>
+
+                <div id="operationsData">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading operations data...
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Compensation Trends</h2>
+                <div id="compensationData">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Loading compensation data...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = 'http://localhost:8000/api';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardSummary();
+            loadDepartments();
+            loadPerformanceData();
+            loadOperationsData();
+            loadCompensationData();
+            loadQuickInsights();
+        });
+
+        // Load dashboard summary
+        async function loadDashboardSummary() {
+            try {
+                const response = await fetch(`${API_BASE}/dashboard/summary`);
+                const data = await response.json();
+                
+                document.getElementById('totalEmployees').textContent = data.total_employees;
+                document.getElementById('avgPerformance').textContent = data.average_performance.toFixed(2);
+                document.getElementById('avgSalary').textContent = '$' + data.average_salary.toLocaleString();
+                document.getElementById('openCases').textContent = data.open_cases;
+            } catch (error) {
+                console.error('Error loading dashboard summary:', error);
+            }
+        }
+
+        // Load departments for filters
+        async function loadDepartments() {
+            try {
+                const response = await fetch(`${API_BASE}/departments`);
+                const data = await response.json();
+                
+                const departments = data.departments;
+                const perfSelect = document.getElementById('perfDepartment');
+                const opsSelect = document.getElementById('opsDepartment');
+                
+                departments.forEach(dept => {
+                    const option1 = document.createElement('option');
+                    option1.value = dept;
+                    option1.textContent = dept;
+                    perfSelect.appendChild(option1);
+                    
+                    const option2 = document.createElement('option');
+                    option2.value = dept;
+                    option2.textContent = dept;
+                    opsSelect.appendChild(option2);
+                });
+            } catch (error) {
+                console.error('Error loading departments:', error);
+            }
+        }
+
+        // Load performance analytics
+        async function loadPerformanceData() {
+            const container = document.getElementById('performanceData');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+            
+            try {
+                const department = document.getElementById('perfDepartment').value;
+                const minRating = document.getElementById('perfMinRating').value;
+                
+                const response = await fetch(`${API_BASE}/analytics/performance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        department: department || null,
+                        min_rating: minRating ? parseFloat(minRating) : null
+                    })
+                });
+                
+                const data = await response.json();
+                
+                let html = `
+                    <h3>Summary</h3>
+                    <p><strong>Employees Analyzed:</strong> ${data.summary.total_employees_analyzed}</p>
+                    <p><strong>Avg Performance:</strong> ${data.summary.average_performance_rating}</p>
+                    <p><strong>Avg Salary:</strong> $${data.summary.average_salary.toLocaleString()}</p>
+                    <p><strong>Avg Tenure:</strong> ${data.summary.average_tenure_years.toFixed(1)} years</p>
+                    
+                    <h3 style="margin-top: 20px;">Top Performers</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Rating</th>
+                                    <th>Salary</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                data.top_performers.forEach(emp => {
+                    html += `
+                        <tr>
+                            <td>${emp.employee_id}</td>
+                            <td>${emp.first_name} ${emp.last_name}</td>
+                            <td><span class="department-badge">${emp.department}</span></td>
+                            <td><span class="rating-badge rating-high">${emp.rating}</span></td>
+                            <td>$${emp.base_salary.toLocaleString()}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Performance by Department</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Avg Rating</th>
+                                    <th>Avg Salary</th>
+                                    <th>Avg Tenure</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                for (const [dept, rating] of Object.entries(data.performance_by_department)) {
+                    html += `
+                        <tr>
+                            <td><span class="department-badge">${dept}</span></td>
+                            <td>${rating}</td>
+                            <td>$${data.salary_by_department[dept].toLocaleString()}</td>
+                            <td>${data.tenure_by_department[dept].toFixed(1)} yrs</td>
+                        </tr>
+                    `;
+                }
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading performance data:', error);
+                container.innerHTML = '<p style="color: red;">Error loading data</p>';
+            }
+        }
+
+        // Load operations analytics
+        async function loadOperationsData() {
+            const container = document.getElementById('operationsData');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+            
+            try {
+                const department = document.getElementById('opsDepartment').value;
+                const status = document.getElementById('opsStatus').value;
+                
+                const response = await fetch(`${API_BASE}/analytics/operations`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        department: department || null,
+                        case_status: status || null
+                    })
+                });
+                
+                const data = await response.json();
+                
+                let html = `
+                    <h3>Case Summary</h3>
+                    <p><strong>Total Cases:</strong> ${data.summary.total_cases}</p>
+                    <p><strong>High Priority:</strong> ${data.summary.high_priority_cases}</p>
+                    <p><strong>Open Cases:</strong> ${data.summary.open_cases}</p>
+                    <p><strong>Operational Risk Score:</strong> ${data.risk_indicators.operational_risk_score}%</p>
+                    
+                    <h3 style="margin-top: 20px;">Cases by Department</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Total Cases</th>
+                                    <th>Headcount</th>
+                                    <th>Case Rate (per 10)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                for (const [dept, count] of Object.entries(data.cases_by_department)) {
+                    html += `
+                        <tr>
+                            <td><span class="department-badge">${dept}</span></td>
+                            <td>${count}</td>
+                            <td>${data.department_headcount[dept]}</td>
+                            <td>${data.case_rate_per_10_employees[dept] || 'N/A'}</td>
+                        </tr>
+                    `;
+                }
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading operations data:', error);
+                container.innerHTML = '<p style="color: red;">Error loading data</p>';
+            }
+        }
+
+        // Load compensation data
+        async function loadCompensationData() {
+            const container = document.getElementById('compensationData');
+            
+            try {
+                const response = await fetch(`${API_BASE}/compensation/trends`);
+                const data = await response.json();
+                
+                let html = `
+                    <h3>Overall Statistics</h3>
+                    <p><strong>Average Base Salary:</strong> $${data.overall_statistics.avg_base_salary.toLocaleString()}</p>
+                    <p><strong>Median Salary:</strong> $${data.overall_statistics.median_base_salary.toLocaleString()}</p>
+                    <p><strong>Average Bonus:</strong> $${data.overall_statistics.avg_bonus.toLocaleString()}</p>
+                    <p><strong>Salary Range:</strong> $${data.overall_statistics.salary_range.min.toLocaleString()} - $${data.overall_statistics.salary_range.max.toLocaleString()}</p>
+                    <p><strong>Total Payroll:</strong> $${data.total_payroll.toLocaleString()}</p>
+                `;
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading compensation data:', error);
+                container.innerHTML = '<p style="color: red;">Error loading data</p>';
+            }
+        }
+
+        // Load quick insights
+        async function loadQuickInsights() {
+            const container = document.getElementById('quickInsights');
+            
+            try {
+                const response = await fetch(`${API_BASE}/dashboard/summary`);
+                const data = await response.json();
+                
+                let html = `
+                    <div class="insight-grid">
+                        <div class="insight-block">
+                            <div class="insight-title">Workforce Overview</div>
+                            <p class="insight-text"><strong>${data.total_employees}</strong> employees across <strong>${data.departments}</strong> departments</p>
+                            <p class="insight-text">Average tenure: <strong>${data.average_tenure.toFixed(1)}</strong> years</p>
+                        </div>
+                        <div class="insight-block">
+                            <div class="insight-title">HR Operations</div>
+                            <p class="insight-text"><strong>${data.total_hr_cases}</strong> total HR cases</p>
+                            <p class="insight-text"><strong>${data.open_cases}</strong> currently open</p>
+                            <p class="insight-text"><strong>${data.high_priority_cases}</strong> high priority</p>
+                        </div>
+                        <div class="insight-block">
+                            <div class="insight-title">Key Performance Signals</div>
+                            <p class="insight-text">Average rating: <strong>${data.average_performance.toFixed(2)}/5.0</strong></p>
+                            <p class="insight-text">Average compensation: <strong>$${data.average_salary.toLocaleString()}</strong></p>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error loading quick insights:', error);
+                container.innerHTML = '<p style="color: red;">Error loading insights</p>';
+            }
+        }
+
+        // Chat functions
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.textContent = message;
+            messagesContainer.appendChild(userMessage);
+            
+            // Add loading message
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'message loading';
+            loadingMessage.textContent = 'Agent is thinking...';
+            messagesContainer.appendChild(loadingMessage);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            input.value = '';
+            
+            try {
+                const response = await fetch(`${API_BASE}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading message
+                messagesContainer.removeChild(loadingMessage);
+                
+                // Add agent response
+                const agentMessage = document.createElement('div');
+                agentMessage.className = 'message agent';
+                agentMessage.textContent = data.response;
+                messagesContainer.appendChild(agentMessage);
+                
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            } catch (error) {
+                console.error('Error sending message:', error);
+                messagesContainer.removeChild(loadingMessage);
+                
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'message agent';
+                errorMessage.style.background = '#ffebee';
+                errorMessage.style.color = '#c62828';
+                errorMessage.textContent = 'Sorry, there was an error processing your request.';
+                messagesContainer.appendChild(errorMessage);
+            }
+        }
+
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        async function resetChat() {
+            try {
+                await fetch(`${API_BASE}/chat/reset`, { method: 'POST' });
+                
+                const messagesContainer = document.getElementById('chatMessages');
+                messagesContainer.innerHTML = `
+                    <div class="message agent">
+                        Hi! I'm your HR AI Agent. Ask me anything about workforce analytics, performance metrics, compensation, or HR operations.
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Error resetting chat:', error);
+            }
+        }
+    </script>
+</body>
+</html>
